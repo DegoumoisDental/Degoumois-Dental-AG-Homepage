@@ -178,7 +178,7 @@ export const services: Service[] = [
       "Farbbestimmung, Fallplanung, Kostenberechnung, Dokumentation und eigener Kurierdienst: persönliche Unterstützung weit über die reine Fertigung hinaus.",
     h2: "Beratung und zahntechnischer Service",
     subheadline: "Mehr als reine Fertigung",
-    image: "/img/labor/farbbestimmung_2.jpg",
+    image: "/img/labor/farbbestimmung.jpg",
     body: [
       "Zahntechnik funktioniert am besten als Zusammenarbeit.",
       "Deshalb unterstützen wir Zahnarztpraxen bereits bei der Planung komplexer Fälle und stehen während des gesamten Prozesses als persönlicher Ansprechpartner zur Verfügung.",
