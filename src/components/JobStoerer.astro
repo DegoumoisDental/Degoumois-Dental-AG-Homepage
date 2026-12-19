@@ -155,6 +155,8 @@
 </style>
 
 <script>
+  import { HOLIDAY_CLOSED, holidayPending } from "../lib/holiday";
+
   function initStoerer() {
     const el = document.getElementById("jobStoerer");
     const closeBtn = document.getElementById("stoererClose");
@@ -179,6 +181,11 @@
       clearTimeout(timer);
     });
   }
-  initStoerer();
-  document.addEventListener("astro:after-swap", initStoerer);
+  // Solange das Betriebsferien-Popup ansteht, erst danach einblenden.
+  function startStoerer() {
+    if (holidayPending()) document.addEventListener(HOLIDAY_CLOSED, initStoerer, { once: true });
+    else initStoerer();
+  }
+  startStoerer();
+  document.addEventListener("astro:after-swap", startStoerer);
 </script>

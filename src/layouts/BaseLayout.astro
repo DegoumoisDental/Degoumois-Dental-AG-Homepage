@@ -4,6 +4,7 @@ import Seo from "../components/Seo.astro";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import JobStoerer from "../components/JobStoerer.astro";
+import HolidayPopup from "../components/HolidayPopup.astro";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/inter";
 import "@fontsource/playfair-display/400-italic.css";
@@ -44,6 +45,7 @@ const { hero = false, ...seo } = Astro.props;
     </main>
     <Footer />
     <JobStoerer />
+    <HolidayPopup />
 
     <script>
       // Scroll-Reveal via IntersectionObserver – respektiert reduced-motion.

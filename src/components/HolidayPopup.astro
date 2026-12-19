@@ -1,0 +1,205 @@
+---
+/* Tannenzweige werden beim Build berechnet: Nadeln entlang einer Kurve, je Seite ein Zweig. */
+type Needle = { x1: number; y1: number; x2: number; y2: number; c: string };
+const greens = ["#2c6e6a", "#3b8a80", "#1f5a5e", "#57a596"];
+
+function branch(p0: number[], p1: number[], p2: number[], len: number): Needle[] {
+  const out: Needle[] = [];
+  const steps = 46;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const u = 1 - t;
+    const x = u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0];
+    const y = u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1];
+    const dir = Math.atan2(
+      2 * u * (p1[1] - p0[1]) + 2 * t * (p2[1] - p1[1]),
+      2 * u * (p1[0] - p0[0]) + 2 * t * (p2[0] - p1[0])
+    );
+    const l = len * (1 - t * 0.62) * (0.82 + 0.18 * Math.sin(i * 2.3));
+    const spread = 0.72 + 0.2 * Math.sin(i * 1.7);
+    [-spread, spread].forEach((a, side) => {
+      out.push({
+        x1: +x.toFixed(1),
+        y1: +y.toFixed(1),
+        x2: +(x + Math.cos(dir + a) * l).toFixed(1),
+        y2: +(y + Math.sin(dir + a) * l).toFixed(1),
+        c: greens[(i + side * 2) % greens.length],
+      });
+    });
+  }
+  return out;
+}
+
+const needles = [
+  ...branch([-8, 2], [60, 66], [186, 22], 25),
+  ...branch([-6, -4], [20, 60], [34, 118], 21),
+  ...branch([448, 2], [380, 66], [254, 22], 25),
+  ...branch([446, -4], [420, 60], [406, 118], 21),
+];
+
+const baubles = [
+  { x: 100, y: 39, d: 24, r: 8.5, f: "hp-gold" },
+  { x: 140, y: 35, d: 14, r: 6, f: "hp-ice" },
+  { x: 340, y: 39, d: 24, r: 8.5, f: "hp-gold" },
+  { x: 300, y: 35, d: 14, r: 6, f: "hp-ice" },
+];
+
+const flakes = Array.from({ length: 22 }, (_, i) => ({
+  left: (i * 37 + 11) % 100,
+  size: 2 + ((i * 7) % 4),
+  dur: 7 + ((i * 5) % 7),
+  delay: -((i * 3.1) % 12),
+  drift: ((i * 13) % 30) - 15,
+}));
+---
+
+<dialog class="holiday" id="holidayPopup" aria-labelledby="holidayTitle" aria-describedby="holidayText">
+  <div class="holiday-snow" aria-hidden="true">
+    {flakes.map((f) => (
+      <span style={`left:${f.left}%;width:${f.size}px;height:${f.size}px;animation-duration:${f.dur}s;animation-delay:${f.delay}s;--drift:${f.drift}px`} />
+    ))}
+  </div>
+
+  <svg class="holiday-fir" viewBox="0 0 440 130" aria-hidden="true">
+    <defs>
+      <radialGradient id="hp-gold" cx="35%" cy="30%"><stop offset="0" stop-color="#fbe9bf"/><stop offset=".55" stop-color="#dcb56a"/><stop offset="1" stop-color="#a97f38"/></radialGradient>
+      <radialGradient id="hp-ice" cx="35%" cy="30%"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#a8dbf1"/><stop offset="1" stop-color="#2ea7d9"/></radialGradient>
+    </defs>
+    <g stroke-width="2" stroke-linecap="round">
+      {needles.map((n) => <line x1={n.x1} y1={n.y1} x2={n.x2} y2={n.y2} stroke={n.c} />)}
+    </g>
+    {baubles.map((b) => (
+      <g>
+        <line x1={b.x} y1={b.y} x2={b.x} y2={b.y + b.d} stroke="#e7cd94" stroke-width="1" />
+        <circle cx={b.x} cy={b.y + b.d + b.r} r={b.r} fill={`url(#${b.f})`} />
+      </g>
+    ))}
+  </svg>
+
+  <button class="holiday-close" id="holidayClose" type="button" aria-label="Schliessen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+      <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+    </svg>
+  </button>
+
+  <div class="holiday-inner">
+    <h2 class="holiday-title" id="holidayTitle">Frohe Weihnachten</h2>
+    <div id="holidayText">
+      <p class="holiday-dates">
+        Wir haben vom <strong>24.12.</strong> bis und mit <strong>3.1.</strong> Betriebsferien.
+      </p>
+      <p class="holiday-body">
+        Wir wünschen Ihnen und Ihrer Familie ein schönes Weihnachtsfest und einen guten
+        Rutsch und freuen uns auf Sie im Januar.
+      </p>
+    </div>
+  </div>
+  <span class="holiday-timer" aria-hidden="true"></span>
+</dialog>
+
+<style>
+  .holiday {
+    --gold: #e7cd94;
+    position: fixed; inset: 0; margin: auto;
+    width: min(440px, calc(100vw - 2rem)); height: fit-content; max-height: calc(100dvh - 2rem);
+    padding: 0; border: 1px solid rgba(231, 205, 148, 0.28);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    color: #fff;
+    background: radial-gradient(120% 90% at 50% 0%, #14608a 0%, var(--brand-900) 48%, var(--brand-950) 100%);
+    box-shadow: 0 30px 80px rgba(8, 41, 61, 0.5);
+    opacity: 0; transform: translateY(16px) scale(0.97);
+    transition: opacity 0.35s var(--ease), transform 0.5s var(--ease);
+  }
+  .holiday::backdrop { background: rgba(8, 41, 61, 0.55); opacity: 0; transition: opacity 0.35s ease; }
+  .holiday.is-visible { opacity: 1; transform: none; }
+  .holiday.is-visible::backdrop { opacity: 1; }
+
+  .holiday-fir { display: block; width: 100%; height: auto; position: relative; }
+
+  .holiday-snow { position: absolute; inset: 0; pointer-events: none; }
+  .holiday-snow span {
+    position: absolute; top: -8px; border-radius: 50%;
+    background: #fff; opacity: 0.55;
+    animation: holiday-fall linear infinite;
+  }
+  @keyframes holiday-fall {
+    to { transform: translate(var(--drift), 460px); opacity: 0.15; }
+  }
+
+  .holiday-close {
+    position: absolute; top: 0.75rem; right: 0.75rem; z-index: 2;
+    width: 2.75rem; height: 2.75rem; border-radius: 50%;
+    display: grid; place-items: center;
+    color: #fff; background: rgba(8, 41, 61, 0.72);
+    transition: background 0.2s;
+  }
+  .holiday-close:hover { background: var(--brand-600); }
+  .holiday-close svg { width: 16px; height: 16px; }
+
+  .holiday-inner { position: relative; padding: 0.25rem 2rem 2.4rem; text-align: center; }
+  .holiday-title {
+    font-family: var(--font-accent); font-style: italic; font-weight: 500;
+    font-size: clamp(1.6rem, 7.6vw, 2.5rem); line-height: 1.15; letter-spacing: 0;
+    color: var(--gold); margin-bottom: 1rem;
+  }
+  .holiday-dates {
+    font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; line-height: 1.45;
+    color: #fff; margin-bottom: 0.8rem;
+  }
+  .holiday-dates strong { color: var(--gold); font-weight: 800; white-space: nowrap; }
+  .holiday-body { color: rgba(255, 255, 255, 0.88); font-size: 1rem; line-height: 1.6; }
+
+  .holiday-timer {
+    position: absolute; left: 0; bottom: 0; width: 100%; height: 3px;
+    background: var(--gold); transform-origin: left;
+  }
+  .holiday.is-visible .holiday-timer { animation: holiday-timer 5s linear forwards; }
+  @keyframes holiday-timer { to { transform: scaleX(0); } }
+
+  @media (max-width: 480px) {
+    .holiday-inner { padding-inline: 1.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .holiday-snow, .holiday-timer { display: none; }
+  }
+</style>
+
+<script>
+  import { HOLIDAY_CLOSED, holidayPending, markHolidaySeen } from "../lib/holiday";
+
+  const VISIBLE_MS = 5000;
+
+  function initHoliday() {
+    const el = document.getElementById("holidayPopup") as HTMLDialogElement | null;
+    if (!el || !holidayPending()) return;
+
+    let timer = 0;
+    let closing = false;
+
+    const close = () => {
+      if (closing) return;
+      closing = true;
+      clearTimeout(timer);
+      markHolidaySeen();
+      el.classList.remove("is-visible");
+      setTimeout(() => {
+        if (el.open) el.close();
+        document.dispatchEvent(new Event(HOLIDAY_CLOSED));
+      }, 350);
+    };
+
+    document.getElementById("holidayClose")?.addEventListener("click", close);
+    el.addEventListener("cancel", (e) => { e.preventDefault(); close(); }); // Esc
+    el.addEventListener("click", (e) => { if (e.target === el) close(); }); // Klick neben das Fenster
+
+    setTimeout(() => {
+      if (!el.isConnected) return;
+      el.showModal();
+      requestAnimationFrame(() => el.classList.add("is-visible"));
+      timer = window.setTimeout(close, VISIBLE_MS);
+    }, 700);
+  }
+  initHoliday();
+  document.addEventListener("astro:after-swap", initHoliday);
+</script>
